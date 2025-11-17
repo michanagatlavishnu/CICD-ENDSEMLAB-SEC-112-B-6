@@ -1,0 +1,153 @@
+# Travel Management — Frontend configuration (travel-management-frontend-config.yaml)
+# Place in: src/config/travel-management-frontend-config.yaml
+# Tip: load with js-yaml (node/browser) or import-as-json during build.
+
+app:
+  name: "GlobeTrek"
+  shortName: "GT"
+  version: "1.0.0"
+  defaultLocale: "en"
+  supportedLocales:
+    - en
+    - es
+    - fr
+
+theme:
+  primaryColor: "#0b6efd"
+  secondaryColor: "#0fc18d"
+  logo: "/assets/logo.png"
+  borderRadius: "8px"
+
+routes:
+  - id: home
+    path: "/"
+    component: "HomePage"
+    public: true
+  - id: destinations
+    path: "/destinations"
+    component: "DestinationsPage"
+    public: true
+  - id: bookings
+    path: "/bookings"
+    component: "BookingsPage"
+    requiresAuth: true
+  - id: bookingDetails
+    path: "/bookings/:id"
+    component: "BookingDetailsPage"
+    requiresAuth: true
+  - id: agents
+    path: "/agents"
+    component: "AgentsPage"
+    public: false
+  - id: profile
+    path: "/profile"
+    component: "ProfilePage"
+    requiresAuth: true
+
+navigation:
+  left:
+    - label: "Home"
+      route: home
+      icon: "home"
+    - label: "Destinations"
+      route: destinations
+      icon: "map"
+  right:
+    - label: "Bookings"
+      route: bookings
+      icon: "ticket"
+    - label: "Profile"
+      route: profile
+      icon: "user"
+
+api:
+  baseUrl: "https://api.example.com/v1"
+  timeoutMs: 15000
+  endpoints:
+    searchDestinations: "/destinations/search"
+    listDestinations: "/destinations"
+    createBooking: "/bookings"
+    getBooking: "/bookings/{id}"
+    listBookings: "/bookings"
+    authLogin: "/auth/login"
+    authLogout: "/auth/logout"
+    getUser: "/users/me"
+
+forms:
+  bookingForm:
+    fields:
+      - name: travelerName
+        type: text
+        label: "Traveler name"
+        placeholder: "Full name"
+        validations:
+          required: true
+          minLength: 3
+      - name: email
+        type: email
+        label: "Email"
+        validations:
+          required: true
+          pattern: "^\\S+@\\S+\\.\\S+$"
+      - name: destinationId
+        type: select
+        label: "Destination"
+        validations:
+          required: true
+      - name: startDate
+        type: date
+        label: "Start date"
+        validations:
+          required: true
+      - name: endDate
+        type: date
+        label: "End date"
+        validations:
+          required: true
+          afterField: startDate
+      - name: guests
+        type: number
+        label: "Guests"
+        validations:
+          required: true
+          min: 1
+          max: 10
+
+featureFlags:
+  enableReviews: true
+  enableAgentPortal: false
+  enablePromotions: true
+
+mockData:
+  enable: true
+  seedFile: "/mocks/seed-data.json"
+
+i18n:
+  translationsPath: "/locales"
+  fallback: en
+
+analytics:
+  provider: "google-analytics"
+  trackingId: "UA-XXXXXX-X"
+
+security:
+  tokenStorage: "localStorage" # options: localStorage, sessionStorage, cookie
+  csrftokenHeader: "X-CSRF-Token"
+
+deployment:
+  envOverrides:
+    development:
+      api.baseUrl: "http://localhost:4000/v1"
+      mockData.enable: true
+    staging:
+      api.baseUrl: "https://staging-api.example.com/v1"
+      mockData.enable: false
+    production:
+      api.baseUrl: "https://api.example.com/v1"
+      mockData.enable: false
+
+# Example usage notes (keep minimal here):
+# - Import with js-yaml and merge with environment overrides at runtime.
+# - Use route IDs to build navigation and protect routes via `requiresAuth`.
+# - Use `forms.bookingForm` to auto-generate form UI and validations.
+# - Toggle `mockData.enable` during local dev to avoid hitting live APIs.
